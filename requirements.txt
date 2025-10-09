@@ -1,0 +1,44 @@
+# Web Framework
+fastapi
+uvicorn
+python-multipart
+
+# LLM APIs
+groq
+google-generativeai>=0.5.2
+
+# PDF Processing
+pypdf
+pdfminer.six
+
+# Vector Database and Embeddings
+faiss-cpu
+chromadb
+sentence-transformers
+
+# Web Search
+ddgs
+requests
+
+# ArXiv
+arxiv
+
+# Data Processing
+pandas
+numpy
+
+# Environment and Configuration
+python-dotenv
+
+# Logging and Utils
+python-json-logger
+
+# Testing
+pytest
+pytest-asyncio
+
+# File handling
+aiofiles
+
+# CORS for frontend
+fastapi[standard]

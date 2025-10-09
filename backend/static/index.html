@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Agent System</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 2rem;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #444;
+        }
+        .input-section, .upload-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        input[type="text"], input[type="file"] {
+            flex-grow: 1;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #results {
+            margin-top: 2rem;
+            border-top: 1px solid #eee;
+            padding-top: 1.5rem;
+        }
+        .result-block {
+            background-color: #f9f9f9;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+        .result-block h3 {
+            margin-top: 0;
+            color: #0056b3;
+        }
+        #status {
+            text-align: center;
+            margin-top: 1rem;
+            font-style: italic;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Multi-Agent System</h1>
+
+        <div class="upload-section">
+            <input type="file" id="pdfFile" accept=".pdf">
+            <button onclick="uploadPDF()">Upload PDF</button>
+        </div>
+
+        <div class="input-section">
+            <input type="text" id="queryInput" placeholder="Ask a question...">
+            <button onclick="askQuestion()">Ask</button>
+        </div>
+
+        <div id="status"></div>
+
+        <div id="results">
+            </div>
+    </div>
+
+    <script>
+        const statusDiv = document.getElementById('status');
+        const resultsDiv = document.getElementById('results');
+
+        async function uploadPDF() {
+            const pdfFile = document.getElementById('pdfFile').files[0];
+            if (!pdfFile) {
+                statusDiv.textContent = 'Please select a PDF file first.';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', pdfFile);
+
+            statusDiv.textContent = 'Uploading and processing PDF...';
+            resultsDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('/upload_pdf', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                statusDiv.textContent = result.message;
+            } catch (error) {
+                statusDiv.textContent = 'Error uploading PDF: ' + error.message;
+            }
+        }
+
+        async function askQuestion() {
+            const query = document.getElementById('queryInput').value;
+            if (!query) {
+                statusDiv.textContent = 'Please enter a question.';
+                return;
+            }
+
+            statusDiv.textContent = 'Thinking...';
+            resultsDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: query }),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                statusDiv.textContent = ''; // Clear status
+
+                resultsDiv.innerHTML = `
+                    <div class="result-block">
+                        <h3>Answer</h3>
+                        <p>${result.answer.replace(/\n/g, '<br>')}</p>
+                    </div>
+                    <div class="result-block">
+                        <h3>Agent Used</h3>
+                        <p><strong>${result.agent_used}</strong>: ${result.rationale}</p>
+                    </div>
+                `;
+
+            } catch (error) {
+                statusDiv.textContent = 'Error asking question: ' + error.message;
+                resultsDiv.innerHTML = '';
+            }
+        }
+    </script>
+
+</body>
+</html>
